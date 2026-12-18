@@ -2309,20 +2309,33 @@
         var obs = new MutationObserver(function () {
           if (shown || !readingOut || !readingOut.querySelector("#liveNotesBox")) return;
           shown = true;
-          var codePayload = window.LORCast.getPayload();
+          var fullPayload = window.LORCast.getPayload();
+          var codePayload = { app: "LOR-CAST", version: 1, question: fullPayload.question,
+            points: fullPayload.points.map(function (pt) { return [Math.round(pt[0]), Math.round(pt[1])]; }),
+            shellAngles: fullPayload.shellAngles };
           var castCode = "LORCAST1:" + b64encode(JSON.stringify(codePayload)) + ":ENDLORCAST";
           readingOut.innerHTML =
             '<article class="reading-card">' +
             '<span class="live-pill">Cast Complete</span>' +
             '<h2>Send Your Cast Code</h2>' +
             '<p>Your cord has landed and retraced. <strong>No download needed.</strong> ' +
-            'Copy the code below and paste it to your reader in a message — it carries your exact throw, ' +
+            'Tap the button to copy your cast code, then paste it to your reader in a message — it carries your exact throw, ' +
             'and their caster will mirror it perfectly. Nothing is installed and nothing is taken from your device.</p>' +
-            '<textarea id="betaCastCode" readonly rows="4" style="width:100%;word-break:break-all;"></textarea>' +
+            '<p style="text-align:center;font-size:1.6rem;margin:0.4em 0;">👼🏾</p>' +
+            '<p style="text-align:center;opacity:0.85;">Your cast code is ready and sealed.</p>' +
+            '<textarea id="betaCastCode" readonly rows="4" style="display:none;width:100%;word-break:break-all;"></textarea>' +
+            '<p style="text-align:center;"><a href="#" id="betaRevealCode" style="opacity:0.6;font-size:0.85em;">show code</a></p>' +
             '<div class="controls"><button type="button" class="primary" id="betaCopyBtn">📋 Copy My Cast Code</button>' +
             '<button type="button" id="betaDownloadBtn">⬇ PDF instead (optional)</button></div>' +
             '<p class="copy-feedback" id="betaDownloadFeedback"></p></article>';
           document.getElementById("betaCastCode").value = castCode;
+          document.getElementById("betaRevealCode").addEventListener("click", function (e) {
+            e.preventDefault();
+            var ta = document.getElementById("betaCastCode");
+            var showing = ta.style.display !== "none";
+            ta.style.display = showing ? "none" : "";
+            this.textContent = showing ? "show code" : "hide code";
+          });
           document.getElementById("betaCopyBtn").addEventListener("click", function () {
             var ta = document.getElementById("betaCastCode");
             ta.select();
