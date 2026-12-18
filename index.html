@@ -8,19 +8,20 @@
         <meta name="theme-color" content="#0c0a08" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="apple-touch-icon" href="lor-caster-logo-transparent.png" />
-    <meta name="description" content="LOR™ Cast — Public Beta Mat. Toss the cord, download your cast, send it to your reader." />
-    <title>LOR™ Cast — Public Mat</title>
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
+    <title>LOR™ Cast — Public Beta Mat</title>
     <meta property="og:type" content="website" />
-        <meta property="og:title" content="LOR™ Cast — Public Beta Mat" />
-    <meta property="og:description" content="Toss the cord, download your cast, send it to your reader." />
-    <meta property="og:image" content="og-card.png" />
+    <meta property="og:url" content="https://lorcaster.onrender.com/" />
+    <meta property="og:title" content="LOR™ Caster — Live Reading Interface" />
+    <meta property="og:description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
+    <meta property="og:image" content="https://lorcaster.onrender.com/og-card.png?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LOR™ Cast — Public Beta Mat" />
-    <meta name="twitter:description" content="Toss the cord, download your cast, send it to your reader." />
-    <meta name="twitter:image" content="og-card.png" />
+    <meta name="twitter:title" content="LOR™ Caster — Live Reading Interface" />
+    <meta name="twitter:description" content="LOR™ Caster — Live Interactive Cast & Reader Console." />
+    <meta name="twitter:image" content="https://lorcaster.onrender.com/og-card.png?v=3" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -535,7 +536,88 @@
   <body>
     <div class="wrap">
       <div class="topbar">
-        <span class="brand-kicker">Law of Return™ · Public Mat</span>
+        <span class="brand-kicker">Law of Return™ · Public Beta Mat</span>
+        <div class="topbar-actions">
+          <div class="rec-wrap">
+            <button type="button" class="icon-pill rec-btn" id="recBtn" aria-haspopup="true" aria-expanded="false" title="Record this reading or take a screenshot">
+              <span class="rec-dot" aria-hidden="true"></span> <span id="recLabel">REC</span>
+            </button>
+            <div class="rec-menu" id="recMenu" role="menu" aria-label="Recording options">
+              <button type="button" id="recStartBtn" role="menuitem">🔴 Start screen recording</button>
+              <button type="button" id="recStopBtn" role="menuitem" disabled>⏹ Stop &amp; save recording</button>
+              <button type="button" id="recShotBtn" role="menuitem">📸 Screenshot this reading</button>
+              <button type="button" id="recEditorBtn" role="menuitem">🎬 Open LOR video editor</button>
+              <div class="rec-note" id="recNote">Recording captures the tab/window you choose, plus your microphone if you allow it. Files save to your device. Hotkeys: Alt+R record/stop · Alt+S screenshot.</div>
+            </div>
+          </div>
+          <div class="rec-float" id="recFloat" aria-live="polite">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span id="recFloatTime">REC 00:00</span>
+            <button type="button" class="rec-float-shot" id="recFloatShot" title="Screenshot (Alt+S)">📸</button>
+            <button type="button" id="recFloatStop" title="Stop and save (Alt+R)">⏹ STOP</button>
+          </div>
+          <div class="lor-editor-backdrop" id="lorEditorBackdrop" role="dialog" aria-modal="true" aria-label="LOR video editor">
+            <div class="lor-editor">
+              <div class="lor-editor-head">
+                <div>
+                  <h2>LOR™ Video Editor</h2>
+                  <p>Trim your reading, lay your background audio, export.</p>
+                </div>
+                <button type="button" class="lor-editor-close" id="lorEditorClose" aria-label="Close editor">✕</button>
+              </div>
+              <video id="lorEditorVideo" controls playsinline></video>
+              <audio id="lorEditorMusic" loop preload="auto" controls style="width:100%;margin-top:0.6rem;"></audio>
+              <div class="lor-editor-grid">
+                <div class="lor-editor-field">
+                  <label for="lorEditorVideoFile">Video</label>
+                  <input type="file" id="lorEditorVideoFile" accept="video/*" />
+                  <div class="val" id="lorEditorVideoName">Your recording will preload here.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorEditorMusicFile">Background audio</label>
+                  <input type="file" id="lorEditorMusicFile" accept="audio/*,.ogg,.oga,.opus,.mp3,.wav,.m4a" />
+                  <div class="val" id="lorEditorMusicName">Add “Giggles in the Graveyard” or any track.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorTrimStart">Trim start <span class="val" id="lorTrimStartVal">0.0s</span></label>
+                  <input type="range" id="lorTrimStart" min="0" max="0" step="0.1" value="0" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorTrimEnd">Trim end <span class="val" id="lorTrimEndVal">0.0s</span></label>
+                  <input type="range" id="lorTrimEnd" min="0" max="0" step="0.1" value="0" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorVoiceVol">Reading / voice volume</label>
+                  <input type="range" id="lorVoiceVol" min="0" max="1" step="0.01" value="1" />
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorBrightness">Export brightness</label>
+                  <input type="range" id="lorBrightness" min="0.8" max="2.2" step="0.01" value="1.65" />
+                  <div class="val">Raised by default: browser exports render dark.</div>
+                </div>
+                <div class="lor-editor-field">
+                  <label for="lorMusicVol">Background volume</label>
+                  <input type="range" id="lorMusicVol" min="0" max="1" step="0.01" value="0.5" />
+                </div>
+              </div>
+              <div class="lor-editor-actions">
+                <button type="button" id="lorEditorPreview">▶ Preview with audio</button>
+                <button type="button" class="primary" id="lorEditorExport">⬇ Export edited video</button>
+              </div>
+              <div class="lor-editor-status" id="lorEditorStatus"></div>
+            </div>
+          </div>
+          <button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Caster as an app on this computer">⬇ <span>Install App</span></button>
+          <button type="button" class="icon-pill" id="clientCastBtn" title="Upload a client's beta cast PDF">📥 <span>Client Cast</span></button>
+          <input type="file" id="clientCastFile" accept="application/pdf,.pdf" hidden />
+          <button type="button" class="icon-pill" id="editorTopBtn" title="Open the LOR video editor">🎬 <span>Editor</span></button>
+          <button type="button" class="icon-pill" id="loupeToggle" aria-pressed="false" title="Toggle 2.2x magnifying glass over the mat">
+            <span>🔍</span> <span id="loupeLabel">Magnifier Off</span>
+          </button>
+          <button type="button" class="icon-pill" id="soundToggle" aria-pressed="true" title="Toggle ritual sound effects">
+            <span id="soundIcon">🔊</span> <span id="soundLabel">Sound On</span>
+          </button>
+        </div>
       </div>
 
       <header class="intro">
@@ -543,12 +625,12 @@
           <img src="lor-caster-logo-transparent.png?v=3" alt="LOR™ Caster Seal" />
         </div>
         <h1>The LOR&trade; Caster</h1>
-        <p>Toss your cord. Trace your line. We decode in no time.</p>
+        <p>Toss your cord. Trace your line. Decode live in no time.</p>
         <div class="gold-rule" aria-hidden="true"></div>
       </header>
 
       <section class="question-card" aria-label="Client question">
-        <label class="flabel" for="questionInput">Your Question / Concern</label>
+        <label class="flabel" for="questionInput">Client Question / Concern</label>
         <input type="text" id="questionInput" placeholder="Enter the question or intention before casting…" autocomplete="off" />
       </section>
 
@@ -572,14 +654,20 @@
           </div>
         </section>
 
-        <section class="reading" aria-label="Your cast download" aria-live="polite">
+        <section class="reading" aria-label="Live Reader Console" aria-live="polite">
           <div class="reading-empty" id="readingEmpty">
             <h2>Click "Show My Reading" To Begin</h2>
-            <p>Cast your cord and tap “Show my reading” to download your PDF .</p>
+            <p>Cast your cord and tap “Show my reading” to activate line path retrace, live note console will loadautomatically.</p>
           </div>
           <div id="readingOut"></div>
         </section>
       </div>
+
+      <section class="journal" aria-label="Saved session readings">
+        <h2>Session Notes</h2>
+        <p class="journal-empty" id="journalEmpty">No notes saved yet.</p>
+        <ol id="journalList"></ol>
+      </section>
     </div>
 
     <script>
@@ -668,14 +756,13 @@
         function setLoupe(enabled) {
           loupeEnabled = enabled;
           if (!loupeEnabled) loupePos = null;
-          if (!loupeToggle) return;
           loupeToggle.setAttribute("aria-pressed", String(loupeEnabled));
           loupeToggle.classList.toggle("toggle-active", loupeEnabled);
           loupeLabel.textContent = loupeEnabled ? "Magnifier On" : "Magnifier Off";
           loupeHint.textContent = loupeEnabled ? "Hover / drag on mat to inspect" : "";
           canvas.classList.toggle("loupe-active", loupeEnabled);
         }
-        if (loupeToggle) loupeToggle.addEventListener("click", function () {
+        loupeToggle.addEventListener("click", function () {
           setLoupe(!loupeEnabled);
         });
 
@@ -1130,14 +1217,14 @@
                 return;
               }
               castCount++;
-              if (journalEmpty) journalEmpty.style.display = "none";
+              journalEmpty.style.display = "none";
               var li = document.createElement("li");
               var head = "Cast " + castCount + (q ? " — “" + escapeHtml(q) + "”" : " — Open Reading");
               li.innerHTML =
                 '<div class="j-head"><strong>' + head + '</strong><time>' +
                 new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</time></div>" +
                 "<p>" + escapeHtml(text) + "</p>";
-              if (journalList) journalList.insertBefore(li, journalList.firstChild);
+              journalList.insertBefore(li, journalList.firstChild);
               saveBtn.disabled = true;
               saveBtn.textContent = "Saved";
               feedback.textContent = "Saved to Session Notes below.";
@@ -1379,7 +1466,7 @@
               resetBtn.disabled = false;
               playReadingSound();
               openLiveNotesConsole();
-              setStatus("Retrace complete. Download your cast PDF and send it to your reader.", false);
+              setStatus("Retrace complete. Write your live interpretation in the console.", false);
             }
           }
           drawCloth(octx);
@@ -1575,17 +1662,596 @@
         requestAnimationFrame(frame);
       })();
     </script>
-    
-    
-    
+    <script>
+      /* LOR™ Caster REC workstation: screen recording + screenshots.
+         Browser-native only (getDisplayMedia + MediaRecorder); no uploads. */
+      (function () {
+        "use strict";
+        var recBtn = document.getElementById("recBtn");
+        var recMenu = document.getElementById("recMenu");
+        var recLabel = document.getElementById("recLabel");
+        var startBtn = document.getElementById("recStartBtn");
+        var stopBtn = document.getElementById("recStopBtn");
+        var shotBtn = document.getElementById("recShotBtn");
+        var note = document.getElementById("recNote");
+        var recFloat = document.getElementById("recFloat");
+        var recFloatTime = document.getElementById("recFloatTime");
+        var recFloatStop = document.getElementById("recFloatStop");
+        var recFloatShot = document.getElementById("recFloatShot");
+        var editorBtn = document.getElementById("recEditorBtn");
+        var edBackdrop = document.getElementById("lorEditorBackdrop");
+        var edVideo = document.getElementById("lorEditorVideo");
+        var edMusic = document.getElementById("lorEditorMusic");
+        var edVideoFile = document.getElementById("lorEditorVideoFile");
+        var edMusicFile = document.getElementById("lorEditorMusicFile");
+        var edVideoName = document.getElementById("lorEditorVideoName");
+        var edMusicName = document.getElementById("lorEditorMusicName");
+        var trimStart = document.getElementById("lorTrimStart");
+        var trimEnd = document.getElementById("lorTrimEnd");
+        var trimStartVal = document.getElementById("lorTrimStartVal");
+        var trimEndVal = document.getElementById("lorTrimEndVal");
+        var voiceVol = document.getElementById("lorVoiceVol");
+        var musicVol = document.getElementById("lorMusicVol");
+        var brightnessEl = document.getElementById("lorBrightness");
+        var edPreview = document.getElementById("lorEditorPreview");
+        var edExport = document.getElementById("lorEditorExport");
+        var edStatus = document.getElementById("lorEditorStatus");
+        var edClose = document.getElementById("lorEditorClose");
+        var edVideoUrl = null, edMusicUrl = null, exporting = false;
+        if (!recBtn || !recMenu) return;
+
+        var displayStream = null, micStream = null, recorder = null;
+        var chunks = [], startedAt = 0, timer = null, audioCtx = null;
+
+        function stamp() {
+          var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+          return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+                 "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+        }
+        function download(blob, name) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        }
+        function setNote(t) { if (note) note.textContent = t; }
+        function tick() {
+          var s = Math.floor((Date.now() - startedAt) / 1000);
+          var m = Math.floor(s / 60); s = s % 60;
+          var t = "REC " + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+          recLabel.textContent = t;
+          if (recFloatTime) recFloatTime.textContent = t;
+        }
+        function cleanupStreams() {
+          [displayStream, micStream].forEach(function (st) {
+            if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          });
+          displayStream = null; micStream = null;
+          if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+        }
+        function setRecordingUI(on) {
+          recBtn.classList.toggle("recording", on);
+          if (recFloat) recFloat.classList.toggle("show", on);
+          startBtn.disabled = on; stopBtn.disabled = !on;
+          if (!on) { recLabel.textContent = "REC"; if (timer) { clearInterval(timer); timer = null; } }
+        }
+
+        recBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var open = recMenu.classList.toggle("open");
+          recBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        document.addEventListener("click", function (e) {
+          if (!recMenu.contains(e.target)) {
+            recMenu.classList.remove("open");
+            recBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        function pickMime() {
+          /* MP4 (H.264/AAC) first: it uploads straight to Instagram/TikTok.
+             WebM is the fallback for browsers that cannot record MP4. */
+          var cands = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1,mp4a",
+                       "video/mp4", "video/webm;codecs=vp9,opus",
+                       "video/webm;codecs=vp8,opus", "video/webm"];
+          for (var i = 0; i < cands.length; i++) {
+            if (window.MediaRecorder && MediaRecorder.isTypeSupported(cands[i])) return cands[i];
+          }
+          return "";
+        }
+
+        startBtn.addEventListener("click", function () {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) {
+            setNote("Screen recording is not supported in this browser. On a phone, use the device screen recorder; screenshots of the mat still work here.");
+            return;
+          }
+          setNote("Choose this tab (recommended), a window, or your screen…");
+          navigator.mediaDevices.getDisplayMedia({
+            video: { displaySurface: "browser", frameRate: 30 },
+            audio: true,
+            preferCurrentTab: true,
+            selfBrowserSurface: "include",
+            surfaceSwitching: "include",
+            systemAudio: "include"
+          }).then(function (disp) {
+            displayStream = disp;
+            return navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true }
+            }).then(function (mic) { micStream = mic; })
+              .catch(function () { micStream = null; });
+          }).then(function () {
+            var tracks = displayStream.getVideoTracks().slice();
+            var dispAudio = displayStream.getAudioTracks();
+            var micAudio = micStream ? micStream.getAudioTracks() : [];
+            if (dispAudio.length && micAudio.length && window.AudioContext) {
+              audioCtx = new AudioContext();
+              var dest = audioCtx.createMediaStreamDestination();
+              audioCtx.createMediaStreamSource(new MediaStream(dispAudio)).connect(dest);
+              audioCtx.createMediaStreamSource(new MediaStream(micAudio)).connect(dest);
+              tracks = tracks.concat(dest.stream.getAudioTracks());
+            } else if (micAudio.length) {
+              tracks = tracks.concat(micAudio);
+            } else if (dispAudio.length) {
+              tracks = tracks.concat(dispAudio);
+            }
+            var mime = pickMime();
+            recorder = new MediaRecorder(new MediaStream(tracks),
+              mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+            chunks = [];
+            recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            recorder.onstop = function () {
+              var type = (recorder && recorder.mimeType) || "video/webm";
+              var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
+              if (chunks.length) {
+                var savedBlob = new Blob(chunks, { type: type });
+                download(savedBlob, "lor-caster-reading_" + stamp() + "." + ext);
+                openEditor(savedBlob, "lor-caster-reading." + ext);
+              }
+              chunks = []; recorder = null;
+              cleanupStreams(); setRecordingUI(false);
+              setNote("Recording saved to your device. Ready for the next reading.");
+            };
+            displayStream.getVideoTracks()[0].addEventListener("ended", function () {
+              if (recorder && recorder.state !== "inactive") recorder.stop();
+            });
+            recorder.start(1000);
+            startedAt = Date.now(); setRecordingUI(true); tick();
+            timer = setInterval(tick, 500);
+            setNote(micStream ? "Recording screen + microphone. Tap REC → Stop & save when done."
+                              : "Recording screen (no microphone). Tap REC → Stop & save when done.");
+            recMenu.classList.remove("open");
+          }).catch(function () {
+            cleanupStreams();
+            setNote("Recording cancelled — no screen was shared.");
+          });
+        });
+
+        stopBtn.addEventListener("click", function () {
+          if (recorder && recorder.state !== "inactive") recorder.stop();
+          recMenu.classList.remove("open");
+        });
+
+        function captureFromStream(stream, done) {
+          var v = document.createElement("video");
+          v.muted = true; v.playsInline = true; v.srcObject = stream;
+          v.onloadedmetadata = function () {
+            v.play().then(function () {
+              setTimeout(function () {
+                var c = document.createElement("canvas");
+                c.width = v.videoWidth; c.height = v.videoHeight;
+                c.getContext("2d").drawImage(v, 0, 0);
+                c.toBlob(function (b) { done(b); }, "image/png");
+              }, 300);
+            }).catch(function () { done(null); });
+          };
+          v.onerror = function () { done(null); };
+        }
+        function matFallback() {
+          var cloth = document.getElementById("cloth");
+          if (cloth && cloth.toBlob) {
+            cloth.toBlob(function (b) {
+              if (b) download(b, "lor-caster-mat_" + stamp() + ".png");
+            }, "image/png");
+            setNote("Saved a screenshot of the mat. For a full-screen shot, allow screen sharing when asked.");
+          }
+        }
+        shotBtn.addEventListener("click", function () {
+          recMenu.classList.remove("open");
+          if (displayStream && displayStream.getVideoTracks()[0].readyState === "live") {
+            captureFromStream(displayStream, function (b) {
+              if (b) { download(b, "lor-caster-screenshot_" + stamp() + ".png"); setNote("Screenshot saved."); }
+              else matFallback();
+            });
+            return;
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { matFallback(); return; }
+          setNote("Choose this tab to screenshot the full reading…");
+          navigator.mediaDevices.getDisplayMedia({
+            video: { displaySurface: "browser" }, audio: false,
+            preferCurrentTab: true, selfBrowserSurface: "include",
+            surfaceSwitching: "include"
+          })
+            .then(function (stream) {
+              captureFromStream(stream, function (b) {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                if (b) { download(b, "lor-caster-screenshot_" + stamp() + ".png"); setNote("Screenshot saved to your device."); }
+                else matFallback();
+              });
+            })
+            .catch(function () { matFallback(); });
+        });
+
+        /* ---- LOR™ Video Editor: trim + background audio + export, on-device ---- */
+        function edSetStatus(t) { if (edStatus) edStatus.textContent = t; }
+        /* Remember the background track + volumes on this device, so the
+           daily workflow is record -> export, with no file-picking.
+           The track file itself is kept in IndexedDB (localStorage is too
+           small for audio); volumes go in localStorage. Nothing uploads. */
+        function edDb(cb) {
+          try {
+            var req = indexedDB.open("lor-editor", 1);
+            req.onupgradeneeded = function () { req.result.createObjectStore("files"); };
+            req.onsuccess = function () { cb(req.result); };
+            req.onerror = function () { cb(null); };
+          } catch (e) { cb(null); }
+        }
+        function edRememberMusic(f) {
+          edDb(function (db) {
+            if (!db) return;
+            try { db.transaction("files", "readwrite").objectStore("files").put(f, "music"); } catch (e) {}
+          });
+        }
+        function edRestoreMusic() {
+          if (!edMusic || edMusic.src) return;
+          edDb(function (db) {
+            if (!db || edMusic.src) return;
+            try {
+              var get = db.transaction("files", "readonly").objectStore("files").get("music");
+              get.onsuccess = function () {
+                var f = get.result;
+                if (!f || edMusic.src) return;
+                if (edMusicUrl) URL.revokeObjectURL(edMusicUrl);
+                edMusicUrl = URL.createObjectURL(f);
+                edMusic.muted = false;
+                edMusic.src = edMusicUrl;
+                edMusic.load();
+                applyVolumes();
+                if (edMusicName) edMusicName.textContent = (f.name || "Background audio") + " (remembered)";
+                edSetStatus("Background audio remembered: " + (f.name || "your track") + " — set the trim, preview, then export. Pick a different file anytime to replace it.");
+              };
+            } catch (e) {}
+          });
+        }
+        /* Restore saved volumes once, at startup. */
+        try {
+          var savedVoice = localStorage.getItem("lor-editor-voice-vol");
+          var savedMusic = localStorage.getItem("lor-editor-music-vol");
+          if (savedVoice !== null && voiceVol) voiceVol.value = savedVoice;
+          if (savedMusic !== null && musicVol) musicVol.value = savedMusic;
+        } catch (e) {}
+        function openEditor(blob, name) {
+          if (!edBackdrop || !edVideo) return;
+          if (blob) {
+            if (edVideoUrl) URL.revokeObjectURL(edVideoUrl);
+            edVideoUrl = URL.createObjectURL(blob);
+            edVideo.src = edVideoUrl;
+            if (edVideoName) edVideoName.textContent = name || "Recording preloaded.";
+          }
+          edBackdrop.classList.add("open");
+          if (typeof applyBrightness === "function") applyBrightness();
+          if (edMusic && !edMusic.src) {
+            edMusic.src = "giggles-in-the-graveyard.mp3";
+            if (edMusicName) edMusicName.textContent = "Giggles in the Graveyard (built in)";
+          }
+          edSetStatus(blob ? "Recording preloaded. Set the trim, preview, then export."
+                           : "Choose a video, preview, then export.");
+          edRestoreMusic();
+        }
+        function closeEditor() {
+          if (exporting) return;
+          if (edVideo) edVideo.pause();
+          if (edMusic) edMusic.pause();
+          if (edBackdrop) edBackdrop.classList.remove("open");
+        }
+        if (editorBtn) editorBtn.addEventListener("click", function () {
+          recMenu.classList.remove("open"); openEditor(null);
+        });
+        var editorTopBtn = document.getElementById("editorTopBtn");
+        if (editorTopBtn) editorTopBtn.addEventListener("click", function () { openEditor(null); });
+        if (edClose) edClose.addEventListener("click", closeEditor);
+        if (edBackdrop) edBackdrop.addEventListener("click", function (e) {
+          if (e.target === edBackdrop) closeEditor();
+        });
+        if (edVideoFile) edVideoFile.addEventListener("change", function () {
+          var f = edVideoFile.files && edVideoFile.files[0];
+          if (f) openEditor(f, f.name);
+        });
+        if (edMusicFile) edMusicFile.addEventListener("change", function () {
+          var f = edMusicFile.files && edMusicFile.files[0];
+          if (!f) return;
+          if (edMusicUrl) URL.revokeObjectURL(edMusicUrl);
+          edMusicUrl = URL.createObjectURL(f);
+          edMusic.muted = false;
+          edMusic.src = edMusicUrl;
+          edMusic.load();
+          if (edMusicName) edMusicName.textContent = f.name;
+          edRememberMusic(f);
+          edSetStatus("Loading background audio: " + f.name + "…");
+          edMusic.oncanplay = function () {
+            edSetStatus("Background audio ready: " + f.name + " — press Preview with audio.");
+          };
+          edMusic.onerror = function () {
+            edSetStatus("This browser could not decode " + f.name + ". Convert it to MP3 and add it again.");
+          };
+        });
+        function syncTrimLabels() {
+          if (trimStartVal) trimStartVal.textContent = Number(trimStart.value).toFixed(1) + "s";
+          if (trimEndVal) trimEndVal.textContent = Number(trimEnd.value).toFixed(1) + "s";
+        }
+        function edSetTrimRange(d) {
+          trimStart.max = d; trimEnd.max = d;
+          trimStart.value = 0; trimEnd.value = d;
+          syncTrimLabels();
+        }
+        if (edVideo) edVideo.addEventListener("loadedmetadata", function () {
+          if (isFinite(edVideo.duration) && edVideo.duration > 0) {
+            edSetTrimRange(edVideo.duration);
+          } else {
+            /* Recorded files often report Infinity until seeked. */
+            edSetStatus("Reading recording length…");
+            var onDur = function () {
+              if (isFinite(edVideo.duration) && edVideo.duration > 0) {
+                edVideo.removeEventListener("durationchange", onDur);
+                edSetTrimRange(edVideo.duration);
+                try { edVideo.currentTime = 0; } catch (e) {}
+                edSetStatus("Recording ready. Set the trim, preview, then export.");
+              }
+            };
+            edVideo.addEventListener("durationchange", onDur);
+            try { edVideo.currentTime = 1e10; } catch (e) { onDur(); }
+          }
+        });
+        [trimStart, trimEnd].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", function () {
+            if (Number(trimStart.value) > Number(trimEnd.value) - 0.2) {
+              if (el === trimStart) trimStart.value = Math.max(0, Number(trimEnd.value) - 0.2);
+              else trimEnd.value = Number(trimStart.value) + 0.2;
+            }
+            syncTrimLabels();
+            if (edVideo) edVideo.currentTime = Number(el.value);
+          });
+        });
+        function applyBrightness() {
+          var b = brightnessEl ? Number(brightnessEl.value) : 1.65;
+          if (edVideo) edVideo.style.filter = "brightness(" + b + ") contrast(1.05)";
+          return b;
+        }
+        if (brightnessEl) brightnessEl.addEventListener("input", applyBrightness);
+        function applyVolumes() {
+          if (edVideo) edVideo.volume = Number(voiceVol.value);
+          if (edMusic) edMusic.volume = Number(musicVol.value);
+        }
+        [voiceVol, musicVol].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener("input", function () {
+            applyVolumes();
+            try {
+              localStorage.setItem("lor-editor-voice-vol", voiceVol.value);
+              localStorage.setItem("lor-editor-music-vol", musicVol.value);
+            } catch (e) {}
+          });
+        });
+        if (edPreview) edPreview.addEventListener("click", function () {
+          if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
+          applyVolumes();
+          edVideo.currentTime = Number(trimStart.value) || 0;
+          if (edMusic && edMusic.src) {
+            edMusic.muted = false;
+            edMusic.volume = Math.max(0.05, Number(musicVol.value));
+            try { edMusic.currentTime = 0; } catch (e) {}
+            var mp = edMusic.play();
+            if (mp && mp.catch) mp.catch(function (err) {
+              edSetStatus("Background audio blocked: " + (err && err.name ? err.name : "play failed") +
+                          " — tap play on the audio bar under the video, then Preview again.");
+            });
+            setTimeout(function () {
+              if (edMusic.paused) {
+                edSetStatus("Background audio is paused. Tap play on the audio bar under the video to test it, then Preview.");
+              }
+            }, 900);
+          } else {
+            edSetStatus("No background audio loaded yet — choose the track first, then Preview.");
+          }
+          edVideo.play().catch(function () {});
+          edSetStatus("Previewing trimmed section with background audio…");
+        });
+        if (edVideo) edVideo.addEventListener("timeupdate", function () {
+          if (exporting) return;
+          if (Number(trimEnd.value) > Number(trimStart.value) + 0.5 &&
+              edVideo.currentTime > Number(trimStart.value) + 0.3 &&
+              edVideo.currentTime >= Number(trimEnd.value)) {
+            edVideo.pause(); if (edMusic) edMusic.pause();
+          }
+        });
+        if (edExport) edExport.addEventListener("click", async function () {
+          if (exporting) return;
+          if (!edVideo || !edVideo.src) { edSetStatus("Load a video first."); return; }
+          if (!window.MediaRecorder) { edSetStatus("Export is not supported in this browser."); return; }
+          exporting = true; edExport.disabled = true; edPreview.disabled = true;
+          applyVolumes();
+          var start = Number(trimStart.value) || 0;
+          var end = Number(trimEnd.value) || edVideo.duration || 0;
+          var canvas = document.createElement("canvas");
+          var vw = edVideo.videoWidth || 1280, vh = edVideo.videoHeight || 720;
+          var scale = Math.min(1, 1280 / Math.max(vw, vh));
+          canvas.width = Math.round(vw * scale / 2) * 2;
+          canvas.height = Math.round(vh * scale / 2) * 2;
+          var cx = canvas.getContext("2d");
+          var stream = canvas.captureStream(30);
+          var actx = null;
+          try {
+            actx = new (window.AudioContext || window.webkitAudioContext)();
+            var dest = actx.createMediaStreamDestination();
+            var added = false;
+            /* Background track decoded directly so it cannot cut out after a few seconds. */
+            if (edMusic && edMusic.src) {
+              try {
+                var musicBuf = await (await fetch(edMusic.src)).arrayBuffer();
+                var decoded = await actx.decodeAudioData(musicBuf);
+                var msrc = actx.createBufferSource();
+                msrc.buffer = decoded; msrc.loop = true;
+                var mgain = actx.createGain(); mgain.gain.value = Number(musicVol.value);
+                msrc.connect(mgain); mgain.connect(dest);
+                msrc.start(actx.currentTime + 0.05);
+                added = true;
+                window.__lorMusicSource = msrc;
+              } catch (e) { /* fall through to element capture below */ }
+            }
+            [[edVideo, Number(voiceVol.value)]].forEach(function (pair) {
+              var el = pair[0];
+              if (!el || !el.src || !el.captureStream) return;
+              var ms = el.captureStream();
+              if (!ms.getAudioTracks().length) return;
+              var srcNode = actx.createMediaStreamSource(ms);
+              var gain = actx.createGain(); gain.gain.value = pair[1];
+              srcNode.connect(gain); gain.connect(dest); added = true;
+            });
+            if (added) dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+          } catch (e) { /* video-only export */ }
+          var mime = pickMime();
+          var rec = new MediaRecorder(stream,
+            mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+          var out = [];
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) out.push(e.data); };
+          rec.onstop = function () {
+            var type = rec.mimeType || "video/webm";
+            var ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
+            download(new Blob(out, { type: type }), "lor-caster-edited_" + stamp() + "." + ext);
+            if (window.__lorMusicSource) { try { window.__lorMusicSource.stop(); } catch (e) {} window.__lorMusicSource = null; }
+            exporting = false; edExport.disabled = false; edPreview.disabled = false;
+            if (actx) { try { actx.close(); } catch (e) {} }
+            edSetStatus("Exported. Your edited reading saved to your device.");
+          };
+          edVideo.pause(); if (edMusic) edMusic.pause();
+          edVideo.currentTime = start;
+          var begun = false;
+          var begin = function () {
+            if (begun) return; begun = true;
+            edVideo.removeEventListener("seeked", begin);
+            rec.start(500);
+            if (edMusic && edMusic.src) { edMusic.currentTime = 0; edMusic.play().catch(function () {}); }
+            edVideo.play().catch(function () {});
+            edSetStatus("Exporting in real time (" + Math.max(0, end - start).toFixed(1) + "s)… keep this tab open.");
+            (function draw() {
+              if (!exporting) return;
+              cx.filter = "brightness(" + applyBrightness() + ") contrast(1.05)";
+              cx.drawImage(edVideo, 0, 0, canvas.width, canvas.height);
+              cx.filter = "none";
+              if (edVideo.currentTime >= end || edVideo.ended) {
+                edVideo.pause(); if (edMusic) edMusic.pause();
+                if (rec.state !== "inactive") rec.stop();
+                return;
+              }
+              requestAnimationFrame(draw);
+            })();
+          };
+          edVideo.addEventListener("seeked", begin);
+          /* Fallback if seeked never fires (already at start). */
+          setTimeout(function () { if (exporting && rec.state === "inactive") begin(); }, 600);
+        });
+
+        /* Floating controls + hotkeys: no scrolling back to the top mid-reading.
+           Alt+R toggles record/stop, Alt+S screenshots. On Android the floating
+           STOP pill stays pinned to the bottom of the screen while recording. */
+        if (recFloatStop) recFloatStop.addEventListener("click", function () { stopBtn.click(); });
+        if (recFloatShot) recFloatShot.addEventListener("click", function () { shotBtn.click(); });
+        document.addEventListener("keydown", function (e) {
+          if (!e.altKey || e.ctrlKey || e.metaKey) return;
+          var k = (e.key || "").toLowerCase();
+          if (k === "r") {
+            e.preventDefault();
+            if (recorder && recorder.state !== "inactive") stopBtn.click();
+            else startBtn.click();
+          } else if (k === "s") {
+            e.preventDefault();
+            shotBtn.click();
+          }
+        });
+      })();
+    </script>
+    <script>
+      /* Client cast PDF upload: extract embedded LOR payload, mirror the throw. */
+      (function () {
+        var btn = document.getElementById("clientCastBtn");
+        var file = document.getElementById("clientCastFile");
+        if (!btn || !file) return;
+        btn.addEventListener("click", function () { file.click(); });
+        file.addEventListener("change", function () {
+          var f = file.files && file.files[0];
+          if (!f) return;
+          f.arrayBuffer().then(function (buf) {
+            var text = new TextDecoder("latin1").decode(new Uint8Array(buf));
+            var m = text.match(/LORCAST1:([A-Za-z0-9+/=\s]+?):ENDLORCAST/);
+            if (!m) throw new Error("No LOR cast data found in this PDF. Ask the client to download their cast from the beta mat and send that file.");
+            var json = decodeURIComponent(escape(atob(m[1].replace(/\s+/g, ""))));
+            var payload = JSON.parse(json);
+            window.LORCast.importPayload(payload);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }).catch(function (err) {
+            alert(err && err.message ? err.message : "Could not read that cast PDF.");
+          }).finally(function () { file.value = ""; });
+        });
+      })();
+    </script>
+    <script>
+      /* Installable app (PWA): offline cache + install prompt. */
+      (function () {
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+          });
+        }
+        var deferred = null;
+        var btn = document.getElementById("installAppBtn");
+        var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+                         window.navigator.standalone === true;
+        function markInstalled() {
+          if (btn) btn.innerHTML = "✓ <span>Installed</span>";
+        }
+        if (standalone) markInstalled();
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault(); deferred = e;
+        });
+        if (btn) btn.addEventListener("click", function () {
+          if (standalone) {
+            alert("LOR Caster is already installed on this computer. You are running the installed app.");
+            return;
+          }
+          if (deferred) {
+            deferred.prompt();
+            deferred.userChoice.then(function (choice) {
+              if (choice && choice.outcome === "accepted") { standalone = true; markInstalled(); }
+              deferred = null;
+            });
+            return;
+          }
+          alert("To install LOR Caster: open this site in Microsoft Edge or Chrome, then use the browser menu (⋯) → Apps → Install this site as an app. If you already installed it, launch it from your Start menu.");
+        });
+        window.addEventListener("appinstalled", function () { standalone = true; markInstalled(); });
+      })();
+    </script>
   
     <script>
       /* Public beta: bare-bones mat only. Cast -> retrace -> Download Your Cast (PDF with embedded cast data). */
       (function () {
+        function hide(sel) { document.querySelectorAll(sel).forEach(function (el) { el.style.display = "none"; }); }
+        hide(".rec-wrap, #installAppBtn, #editorTopBtn, #clientCastBtn, #loupeToggle, #soundToggle, .journal, .rec-float, .lor-editor-backdrop");
         var intro = document.querySelector(".intro p");
-        if (intro) intro.textContent = "Toss the cord. Trace the line. Download your cast and send it to your reader.";
+        if (intro) intro.textContent = "Toss the cord. Trace the line. Copy your cast code and send it to your reader — no download needed.";
         var empty = document.getElementById("readingEmpty");
-        if (empty) empty.innerHTML = "<h2>Your Cast</h2><p>Enter your question, toss the cord, then tap \u201cShow my reading\u201d to retrace it. Your download will appear here.</p>";
+        if (empty) empty.innerHTML = "<h2>Your Cast</h2><p>Enter your question, toss the cord, then tap \u201cShow my reading\u201d to retrace it. Your cast code will appear here — just copy and paste it to your reader.</p>";
 
         function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
         function escPdf(t) { return String(t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
@@ -1639,20 +2305,41 @@
         }
 
         var readingOut = document.getElementById("readingOut");
-        if (readingOut) readingOut.style.visibility = "hidden";
         var shown = false;
         var obs = new MutationObserver(function () {
           if (shown || !readingOut || !readingOut.querySelector("#liveNotesBox")) return;
           shown = true;
-          readingOut.style.visibility = "visible";
+          var codePayload = window.LORCast.getPayload();
+          var castCode = "LORCAST1:" + b64encode(JSON.stringify(codePayload)) + ":ENDLORCAST";
           readingOut.innerHTML =
             '<article class="reading-card">' +
             '<span class="live-pill">Cast Complete</span>' +
-            '<h2>Download Your Cast</h2>' +
-            '<p>Your cord has landed and retraced. Download your cast PDF and send it to your reader — ' +
-            'it carries your exact throw inside it, and their alpha caster will mirror it perfectly.</p>' +
-            '<div class="controls"><button type="button" class="primary" id="betaDownloadBtn">⬇ Download Your Cast (PDF)</button></div>' +
+            '<h2>Send Your Cast Code</h2>' +
+            '<p>Your cord has landed and retraced. <strong>No download needed.</strong> ' +
+            'Copy the code below and paste it to your reader in a message — it carries your exact throw, ' +
+            'and their caster will mirror it perfectly. Nothing is installed and nothing is taken from your device.</p>' +
+            '<textarea id="betaCastCode" readonly rows="4" style="width:100%;word-break:break-all;"></textarea>' +
+            '<div class="controls"><button type="button" class="primary" id="betaCopyBtn">📋 Copy My Cast Code</button>' +
+            '<button type="button" id="betaDownloadBtn">⬇ PDF instead (optional)</button></div>' +
             '<p class="copy-feedback" id="betaDownloadFeedback"></p></article>';
+          document.getElementById("betaCastCode").value = castCode;
+          document.getElementById("betaCopyBtn").addEventListener("click", function () {
+            var ta = document.getElementById("betaCastCode");
+            ta.select();
+            var done = function () {
+              document.getElementById("betaDownloadFeedback").textContent =
+                "Copied. Paste it to your reader to receive your interpretation.";
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(castCode).then(done, function () {
+                try { document.execCommand("copy"); } catch (e) {}
+                done();
+              });
+            } else {
+              try { document.execCommand("copy"); } catch (e) {}
+              done();
+            }
+          });
           document.getElementById("betaDownloadBtn").addEventListener("click", function () {
             var payload = window.LORCast.getPayload();
             var blob = makePdf(payload);
@@ -1667,7 +2354,7 @@
         });
         if (readingOut) obs.observe(readingOut, { childList: true, subtree: true });
         var resetBtn = document.getElementById("resetBtn");
-        if (resetBtn) resetBtn.addEventListener("click", function () { shown = false; if (readingOut) readingOut.style.visibility = "hidden"; });
+        if (resetBtn) resetBtn.addEventListener("click", function () { shown = false; });
       })();
     </script>
   </body>
