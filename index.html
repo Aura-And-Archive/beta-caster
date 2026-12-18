@@ -530,6 +530,10 @@
       .journal li .j-head strong { font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink); }
       .journal li time { color: var(--gold); font-size: 0.82rem; }
       .journal li p { margin: 0.45rem 0 0; font-size: 0.95rem; color: var(--ink-soft); white-space: pre-wrap; }
+          /* declutter */
+      .topbar-actions { justify-content: center !important; flex-wrap: wrap; }
+      .topbar { justify-content: center !important; text-align: center; }
+      .rec-wrap, .rec-float, .lor-editor-backdrop, #editorTopBtn, #clientCastBtn { display: none !important; }
     </style>
   </head>
   <body>
@@ -1335,7 +1339,7 @@
 
         function drawLoupeOverlay() {
           if (!loupeEnabled || !loupePos) return;
-          var radius = 105;
+          var radius = 300;
           var zoom = 2.2;
           var lx = loupePos.x;
           var ly = loupePos.y;
@@ -1672,7 +1676,6 @@
             '<textarea id="betaCastCode" readonly rows="4" style="display:none;width:100%;word-break:break-all;"></textarea>' +
             '<p style="text-align:center;"><a href="#" id="betaRevealCode" style="opacity:0.6;font-size:0.85em;">show code</a></p>' +
             '<div class="controls"><button type="button" class="primary" id="betaCopyBtn">\uD83D\uDCCB Copy My Cast Code</button>' +
-            '<button type="button" id="betaDownloadBtn">\u2B07 PDF instead (optional)</button></div>' +
             '<p class="copy-feedback" id="betaDownloadFeedback"></p></article>';
           var ta = document.getElementById("betaCastCode");
           ta.value = castCode;
@@ -1718,7 +1721,7 @@
               fallback();
             }
           });
-          document.getElementById("betaDownloadBtn").addEventListener("click", function () {
+          (document.getElementById("betaDownloadBtn")||document.createElement("button")).addEventListener("click", function () {
             var payload = window.LORCast.getPayload();
             var blob = makePdf(payload);
             var a = document.createElement("a");
