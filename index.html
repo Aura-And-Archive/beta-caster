@@ -609,11 +609,11 @@
            regular pentagon, top first clockwise (72° apart). */
         var LOBE_DIST = R * 0.406, LOBE_RAD = R - LOBE_DIST;
         var LOBES = [
-          { key: "inception", short: "INCEPTION", sub: "A · Δ", angle: -Math.PI / 2 + 0 * Math.PI * 2 / 5 },
-          { key: "interlocking", short: "INTERLOCKING", sub: "C · the weave", angle: -Math.PI / 2 + 1 * Math.PI * 2 / 5 },
-          { key: "return", short: "RETURN", sub: "G · R = D", angle: -Math.PI / 2 + 2 * Math.PI * 2 / 5 },
-          { key: "dissolution", short: "DISSOLUTION", sub: "U · E = 1", angle: -Math.PI / 2 + 3 * Math.PI * 2 / 5 },
-          { key: "ground", short: "GROUND", sub: "T · 0 · Drone", angle: -Math.PI / 2 + 4 * Math.PI * 2 / 5 }
+          { key: "inception", base: "A", short: "INCEPTION", sub: "A · Δ", angle: -Math.PI / 2 + 0 * Math.PI * 2 / 5 },
+          { key: "interlocking", base: "C", short: "INTERLOCKING", sub: "C · the weave", angle: -Math.PI / 2 + 1 * Math.PI * 2 / 5 },
+          { key: "return", base: "G", short: "RETURN", sub: "G · R = D", angle: -Math.PI / 2 + 2 * Math.PI * 2 / 5 },
+          { key: "dissolution", base: "U", short: "DISSOLUTION", sub: "U · E = 1", angle: -Math.PI / 2 + 3 * Math.PI * 2 / 5 },
+          { key: "ground", base: "T", short: "GROUND", sub: "T · 0 · Drone", angle: -Math.PI / 2 + 4 * Math.PI * 2 / 5 }
         ];
         function lorPointStages(p) {
           var names = [];
@@ -928,6 +928,7 @@
 
           var lobeDist = LOBE_DIST, lobeRad = LOBE_RAD;
           var touched = LOBES.map(function () { return false; });
+          var touchOrder = [];
           var centreTouched = false;
           var i, j, k;
           for (i = 0; i < N - 1; i++) {
@@ -938,7 +939,9 @@
               LOBES.forEach(function (l, idx) {
                 var lx = CX + Math.cos(l.angle) * lobeDist;
                 var ly = CY + Math.sin(l.angle) * lobeDist;
-                if (Math.sqrt((x - lx) * (x - lx) + (y - ly) * (y - ly)) <= lobeRad) touched[idx] = true;
+                if (Math.sqrt((x - lx) * (x - lx) + (y - ly) * (y - ly)) <= lobeRad) {
+                  if (!touched[idx]) { touched[idx] = true; touchOrder.push(idx); }
+                }
               });
             }
             if (lorSegmentDistance(CX, CY, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= CENTRE_R) {
@@ -956,6 +959,7 @@
             stagesTouched: LOBES.filter(function (l, idx) { return touched[idx]; })
               .map(function (l) { return l.short; }),
             lobesTouched: touched.filter(Boolean).length,
+            sequence: touchOrder.map(function (idx) { return LOBES[idx]; }),
             crossings: crossings,
             centreTouched: centreTouched
           };
@@ -1008,6 +1012,42 @@
           lines.push("Seeker: " + seekerDeg.toFixed(0) + "° · " + lorPointPlace(pts[0]));
           lines.push("Founder: " + founderDeg.toFixed(0) + "° · " + lorPointPlace(pts[N - 1]));
           lines.push("Seeker ↔ Founder: " + separation.toFixed(0) + "° · " + lorAspect(separation));
+          lines.push("");
+          lines.push("— LOR\u2122 Astrobiology —");
+          var baseName = { A: "Adenine", C: "Cytosine", G: "Guanine", U: "Uracil", T: "Thymine" };
+          var seq = m.sequence || [];
+          lines.push("Sequence touched: " + (seq.length ?
+            seq.map(function (l) { return l.base; }).join(" \u2192 ") +
+            " (" + seq.map(function (l) { return l.base + " " + l.short; }).join(" \u2192 ") + ")" :
+            "none — cord outside the ring"));
+          function cowrieBases(p) {
+            var names = lorPointStages(p);
+            return LOBES.filter(function (l) { return names.indexOf(l.short) >= 0; });
+          }
+          var sBases = cowrieBases(pts[0]), fBases = cowrieBases(pts[N - 1]);
+          function baseList(list) {
+            return list.length ? list.map(function (l) {
+              return l.base + " " + baseName[l.base] + " (" + l.short + " \u00b7 " + l.sub + ")";
+            }).join(" + ") : "outside the ring — no letter";
+          }
+          lines.push("Seeker letter(s): " + baseList(sBases));
+          lines.push("Founder letter: " + baseList(fBases));
+          var touchedBases = seq.map(function (l) { return l.base; });
+          if (touchedBases.indexOf("A") >= 0 && touchedBases.indexOf("T") >= 0)
+            lines.push("Pairing A\u2013T: archive pair — Inception \u0394 held by Ground \u00b7 0 \u00b7 Drone.");
+          if (touchedBases.indexOf("C") >= 0 && touchedBases.indexOf("G") >= 0)
+            lines.push("Pairing C\u2013G: strong triple bond — the weave completed by Return, R = D.");
+          if (touchedBases.indexOf("U") >= 0)
+            lines.push("U unpaired: RNA messenger of Dissolution, E = 1 — read once, then released.");
+          if (sBases.length > 1)
+            lines.push("Seeker codon: " + sBases.length + " letters read at once (" +
+              sBases.map(function (l) { return l.base; }).join("") + ") — compressed instruction, not confusion.");
+          if (fBases.length > 1)
+            lines.push("Founder codon: " + fBases.length + " letters read at once (" +
+              fBases.map(function (l) { return l.base; }).join("") + ") — the landing is compressed, read it whole.");
+          if (m.crossings > 0)
+            lines.push("Crossing fold: " + m.crossings + " crossing" + (m.crossings === 1 ? "" : "s") +
+              " — the strand folds back on itself; folded structure is functional structure.");
           lines.push("");
           lines.push("Interpretation:");
           lines.push("");
