@@ -597,7 +597,7 @@
 
         /* ---------- Geometry & Verlet Cord Simulation ---------- */
         var W = 720, H = 720;
-        var CX = W / 2, CY = H / 2, R = 240; /* same R alpha/beta: cast codes mirror point-for-point */
+        var CX = W / 2, CY = H / 2, R = 318; /* beta mat fills frame; cast codes carry normalized coords so alpha mirrors point-for-point */
         var CENTRE_R = R * 0.16;
         var EARTH_HALF = R * 0.085;
 
@@ -1100,15 +1100,15 @@
           targetCtx.fillStyle = "#110e0b";
           targetCtx.fill();
 
-          function pill(x, y, text, font, fill) {
+          function pill(x, y, text, font, fill, gold) {
             targetCtx.font = font;
             var w = targetCtx.measureText(text).width;
-            targetCtx.fillStyle = "rgba(10,8,14,0.92)";
+            targetCtx.fillStyle = gold ? "rgba(212,175,106,0.94)" : "rgba(10,8,14,0.92)";
             targetCtx.beginPath();
             if (targetCtx.roundRect) targetCtx.roundRect(x - w / 2 - 7, y - 10, w + 14, 20, 9);
             else targetCtx.rect(x - w / 2 - 7, y - 10, w + 14, 20);
             targetCtx.fill();
-            targetCtx.fillStyle = fill;
+            targetCtx.fillStyle = gold ? "#241a08" : fill;
             targetCtx.textAlign = "center";
             targetCtx.textBaseline = "middle";
             targetCtx.fillText(text, x, y + 0.5);
@@ -1159,12 +1159,12 @@
             LOBES.forEach(function (l) {
               var lx = CX + Math.cos(l.angle) * R * 0.66;
               var ly = CY + Math.sin(l.angle) * R * 0.66;
-              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a");
-              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a");
+              pill(lx, ly - 11, l.short, "600 13.5px 'Cinzel',Georgia,serif", "#e8cf9a", true);
+              pill(lx, ly + 11, l.sub, "600 10.5px 'Cinzel',Georgia,serif", "#c9b18a", true);
 
             });
             /* centre dot, 0 */
-            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a");
+            pill(CX, CY - 22, "0", "600 14px 'Cinzel',Georgia,serif", "#e8cf9a", true);
             targetCtx.beginPath(); targetCtx.arc(CX, CY, 8, 0, Math.PI * 2);
             targetCtx.fillStyle = "#e8cf9a"; targetCtx.fill();
 
@@ -1449,7 +1449,7 @@
               app: "LOR-CAST", version: 1,
               question: castQuestion || questionInput.value.trim(),
               castAt: new Date().toISOString(),
-              canvas: [W, H],
+              canvas: [W, H], matR: R, centre: [CX, CY],
               points: pts.map(function (p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; }),
               shellAngles: shellAng.slice(),
               state: state
@@ -1481,8 +1481,8 @@
           shown = true;
           readingOut.style.visibility = "visible";
           var fullPayload = window.LORCast.getPayload();
-          var codePayload = { app: "LOR-CAST", version: 1, question: fullPayload.question,
-            points: fullPayload.points.map(function (pt) { return [Math.round(pt[0]), Math.round(pt[1])]; }),
+          var codePayload = { app: "LOR-CAST", version: 1, norm: 1, matR: fullPayload.matR, question: fullPayload.question,
+            points: fullPayload.points.map(function (pt) { return [Math.round((pt[0] - fullPayload.centre[0]) / fullPayload.matR * 10000) / 10000, Math.round((pt[1] - fullPayload.centre[1]) / fullPayload.matR * 10000) / 10000]; }),
             shellAngles: fullPayload.shellAngles };
           var castCode = "LORCAST1:" + b64encode(JSON.stringify(codePayload)) + ":ENDLORCAST";
           readingOut.innerHTML =
