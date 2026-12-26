@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="lor-caster-logo-transparent.png?v=3" />
+    <link rel="manifest" href="manifest.webmanifest" />
         <meta name="theme-color" content="#0c0a08" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <link rel="apple-touch-icon" href="lor-caster-logo-transparent.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <meta name="description" content="LOR™ Cast — Public Beta Mat. Toss the cord, copy your cast code, send it to your reader — no download needed." />
     <title>LOR™ Cast — Public Beta Mat</title>
     <meta property="og:type" content="website" />
@@ -452,6 +453,7 @@
     <div class="wrap">
       <div class="topbar">
         <span class="brand-kicker">Law of Return™ · Public Beta Mat</span>
+        <div class="topbar-actions"><button type="button" class="icon-pill" id="installAppBtn" title="Install LOR Cast Beta as an app on this computer">⬇ <span>Install App</span></button></div>
       </div>
 
       <header class="intro">
@@ -597,7 +599,7 @@
 
         /* ---------- Geometry & Verlet Cord Simulation ---------- */
         var W = 720, H = 720;
-        var CX = W / 2, CY = H / 2, R = 318; /* beta mat fills frame; cast codes carry normalized coords so alpha mirrors point-for-point */
+        var CX = W / 2, CY = H / 2, R = 318; /* beta mat fills frame; cast codes carry normalized coords */
         var CENTRE_R = R * 0.16;
         var EARTH_HALF = R * 0.085;
 
@@ -1590,6 +1592,36 @@
         if (readingOut) obs.observe(readingOut, { childList: true, subtree: true });
         var resetBtn = document.getElementById("resetBtn");
         if (resetBtn) resetBtn.addEventListener("click", function () { shown = false; if (readingOut) readingOut.style.visibility = "hidden"; });
+      })();
+    </script>
+    <script>
+      /* Installable web app: service worker + install prompt, same as the reader console. */
+      (function () {
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+          });
+        }
+        var deferred = null;
+        var btn = document.getElementById("installAppBtn");
+        var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+                         window.navigator.standalone === true;
+        function markInstalled() { if (btn) btn.innerHTML = "✓ <span>Installed</span>"; }
+        if (standalone) markInstalled();
+        window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+        if (btn) btn.addEventListener("click", function () {
+          if (standalone) { alert("LOR Cast Beta is already installed on this computer. You are running the installed app."); return; }
+          if (deferred) {
+            deferred.prompt();
+            deferred.userChoice.then(function (choice) {
+              if (choice && choice.outcome === "accepted") { standalone = true; markInstalled(); }
+              deferred = null;
+            });
+            return;
+          }
+          alert("To install LOR Cast Beta:\n\nWindows / Mac (Edge or Chrome): browser menu (⋯) → Apps → Install this site as an app.\n\nMac (Safari): File → Add to Dock.\n\nIf you already installed it, launch it from your Start menu or Dock.");
+        });
+        window.addEventListener("appinstalled", function () { standalone = true; markInstalled(); });
       })();
     </script>
   </body>
