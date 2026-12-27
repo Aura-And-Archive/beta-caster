@@ -1133,13 +1133,35 @@
           var styles = getComputedStyle(document.documentElement);
           var ring = styles.getPropertyValue("--cloth-ring").trim() || "#d4af6a";
           targetCtx.clearRect(0, 0, W, H);
+          /* Cosmic Void ground, matching the reader mat: deep indigo square, starfield grain */
+          targetCtx.fillStyle = "#05040a";
+          targetCtx.fillRect(0, 0, W, H);
+          targetCtx.beginPath();
+          if (targetCtx.roundRect) targetCtx.roundRect(14, 14, W - 28, H - 28, 64);
+          else targetCtx.rect(14, 14, W - 28, H - 28);
+          targetCtx.fillStyle = "#070511";
+          targetCtx.fill();
+          targetCtx.lineWidth = 2; targetCtx.strokeStyle = ring; targetCtx.stroke();
+          targetCtx.beginPath();
+          if (targetCtx.roundRect) targetCtx.roundRect(30, 30, W - 60, H - 60, 52);
+          else targetCtx.rect(30, 30, W - 60, H - 60);
+          targetCtx.lineWidth = 1; targetCtx.strokeStyle = "rgba(138,111,71,0.8)"; targetCtx.stroke();
+          var seed = 11;
+          function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+          for (var s = 0; s < 340; s++) {
+            var sx = 40 + rnd() * (W - 80), sy = 40 + rnd() * (H - 80);
+            if (Math.hypot(sx - CX, sy - CY) < R + 70 && rnd() < 0.78) continue;
+            var b = 60 + Math.floor(rnd() * 110);
+            targetCtx.fillStyle = "rgba(" + b + "," + b + "," + Math.floor(b * 1.15) + ",0.8)";
+            targetCtx.fillRect(sx, sy, 1.4, 1.4);
+          }
           targetCtx.beginPath();
           targetCtx.arc(CX, CY, R + 26, 0, Math.PI * 2);
-          targetCtx.fillStyle = "#1a140e";
+          targetCtx.fillStyle = "#14100b";
           targetCtx.fill();
           targetCtx.beginPath();
           targetCtx.arc(CX, CY, R, 0, Math.PI * 2);
-          targetCtx.fillStyle = "#110e0b";
+          targetCtx.fillStyle = "#14100b";
           targetCtx.fill();
 
           function pill(x, y, text, font, fill, gold) {
